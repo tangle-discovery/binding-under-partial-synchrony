@@ -1,0 +1,29 @@
+# Surviving guarantees and the isolated-witness obstruction
+
+**Full NHS survives.** In the fixed-height protocol no valid slashing proof can name an honest sender, whether it obtained zero, one or many acknowledgments, and regardless of GST. An honest signed INPUT implies a unique reservation and rules out the only permitted release. No outer certificate can prove the opposite. The conflict proof needs two different sender signatures. See the verifier and its soundness proof in [the construction](proof.md).
+
+| Requested variant | Achievable guarantee in the stated model |
+|---|---|
+| NHS for senders with at least f+1 honest acknowledgers | Yes. This subset is protected by full NHS. One honest ACK still creates a binding. |
+| NHS for bindings created after GST | Yes. Full NHS includes this subset and uses no GST detector. This covers a value sent before GST whose first honest ACK happens afterwards. |
+| Probability of honest slashing at most ε | Yes, for every ε ≥ 0 in the ideal authenticated model. The probability is zero for every adversarial schedule. With concrete cryptography add the signature-forgery/hash-break probability for the security parameter used. |
+| SBTA in all three variants | Yes. The same public verifier and proof extraction apply in each. Reducing the population protected by NHS does not strengthen proof-extraction assumptions. |
+
+These are implications for the delivered protocols. They do not establish that simply changing a certificate threshold repairs a particular two-round implementation. In particular f+1 signatures imply at least one honest signer. A lone honest receipt need never become publicly certified by f+1 signatures. Likewise an ACK after GST need not leave a full Δ until the cutoff. [Abraham, Garimidi and Neu](https://decentralizedthoughts.github.io/2026-04-27-beyond-CR/)
+
+## When the proposed indistinguishability argument works
+
+Here is a restricted lower bound that identifies exactly what the protocol has to avoid. Fix a mandatory block identifier H and public t. Suppose a set S of at most f parties, containing sender i, can cause an honest binding of its fresh signed x before t using only messages within S, starting with no information about x outside S. All admissible blocks require sender authorization for a concrete x. Assume the obligation to finish **this H** even with S silent. Under these additional hypotheses SBTA and NHS cannot both hold. For example S can consist of a self-acknowledging sender when f ≥ 1, or of a sender and an independent eager recipient when f ≥ 2. The isolated local exchange must actually be feasible under the protocol; these cardinalities alone do not establish it.
+
+In run R, S is faulty and silent from the start. Set GST = 0 and deliver every honest-to-honest message after a fixed delay δ ≤ Δ. By liveness an honest replica outside S commits a block for H at some finite T. Choose x freshly authorized only inside S in the second run; without its signature the first block cannot contain it. Fix any coins for the common participants along a terminating prefix, or take a deterministic protocol. In run R' every party is honest. Keep the clocks, outside initial states, timers and all deliveries internal to the complement of S exactly as in R through max(T,t). Deliver messages within S as prescribed by the isolated exchange. Queue **all** messages crossing the cut in both directions until after max(T,t). Pick a finite GST later than this prefix, release queued traffic at stabilization, and deliver subsequent honest traffic within Δ. Every common honest participant has the same view through T and the same block omits x. The parties in S create the honest binding before t. If the commit occurred before the binding, the already committed block still omits it. If commit after t is required, one has T ≥ t anyway. SBTA then yields public evidence against the honest i. Public evidence obtained from honest parties is available to the adversary and violates NHS. This uses unbounded delay on the cut only for a finite prefix.
+
+The fixed-height counterexample fails the isolated-exchange hypothesis: an honest i needs a q-signature reserve certificate protecting x before it can send that INPUT. In the complete-witness construction, a slot with a missing honest committee signature can fail to produce a block. These are separate ways in which an alleged universal proof can break. The restricted lemma is not the universal verdict.
+
+## The broader market requirement
+
+For an unconditional requirement that **every** fresh, valid, honest x must enter a particular mandatory block even before GST, the same two runs suffice with S consisting of i alone, for f ≥ 1. Omit the binding step entirely. The external block must still finish with i silent and cannot contain a signature it has never received. This auxiliary observation addresses that pre-GST reading only. The March post also gives a post-GST formulation, to which this cut argument does not apply. [March SCQ formulation](https://decentralizedthoughts.github.io/2026-03-23-strong-chain-quality/)
+
+
+## A sharp admission boundary
+
+The [sole-witness theorem](proof.md) proves a separate impossibility for f ≥ 1 when both refinements are required: every content-independent calendar height must finish, and every included nonempty value must have a timely honest ACK. A fresh, fault-free successful submission is the nontriviality hypothesis. The proof works even if an honest sender can be required to collect arbitrarily elaborate evidence before issuing an input. A minimal prefix of pre-cutoff deliveries has exactly one truthful witness. Reclassifying that participant as Byzantine changes no one's observations but falsifies the proposed converse. This result does not assume that a lone raw receipt can be created by a preselected small isolated set.

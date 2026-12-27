@@ -1,6 +1,6 @@
 # Two protocols for accountable binding under partial synchrony
 
-Two protocols refute the [proposed impossibility](https://decentralizedthoughts.github.io/2026-04-27-beyond-CR/) under the stated interpretation of binding. With n ≥ 3f + 1 validators and at most f faulty, one timely honest acknowledgment can bind an input while a later omission supplies public evidence against its sender. An honest sender never signs both an input and its release. One construction reserves space before the deadline. A second requires complete witness reports and may skip calendar slots. The argument was written and checked by AI agents; no person has reviewed it.
+The protocols combine binding with accountable omission under partial synchrony. That is only part of what the [source post](https://decentralizedthoughts.github.io/2026-04-27-beyond-CR/) asks for, which also includes censorship resistance and strong chain quality, so its open question stays open. With n ≥ 3f + 1 validators and at most f faulty, one timely honest acknowledgment can bind an input while a later omission supplies public evidence against its sender. An honest sender never signs both an input and its release. One construction reserves space before the deadline. A second requires complete witness reports and may skip calendar slots. The argument was written and checked by AI agents; no person has reviewed it.
 
 ## How to check it
 
